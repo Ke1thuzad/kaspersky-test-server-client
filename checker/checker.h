@@ -6,6 +6,7 @@
 #include <stdexcept>
 #include <algorithm>
 #include <iostream>
+#include <filesystem>
 
 #include "str_utils.h"
 #include "socket.h"

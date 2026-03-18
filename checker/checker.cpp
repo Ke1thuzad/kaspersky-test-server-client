@@ -4,6 +4,9 @@
 std::vector<std::string> load_patterns(const std::string& path) {
     std::vector<std::string> patterns;
     std::ifstream file(path);
+    if (file.bad() || !file.is_open()) {
+        throw std::runtime_error("File error");
+    }
     std::string line;
 
     while (std::getline(file, line)) {
@@ -33,6 +36,8 @@ int main(int argc, char **argv) {
 
     if (found_pattern.empty()) {
         send(client.get(), "1", 1, 0);  // SAFE, NO PATTERN FOUND
+
+        write(pipe_fd, "SAFE", 4);
     } else {
         send(client.get(), "0", 1, 0);  // UNSAFE, MALICIOUS PATTERN FOUND
 
@@ -45,6 +50,8 @@ int main(int argc, char **argv) {
 }
 
 std::string handle_connection(Socket& client, const std::vector<std::string>& patterns) {
+    client.set_timeout(10);
+
     size_t max_pattern_len = 0;
     for (const auto& p : patterns) {
         if (p.length() > max_pattern_len) {
@@ -58,14 +65,16 @@ std::string handle_connection(Socket& client, const std::vector<std::string>& pa
     while (true) {
         int bytes_read = recv(client.get(), buffer, BLOCK_SIZE, 0);
         if (bytes_read < 0) {
-            throw std::runtime_error("Receive from client error");
-        } else if (bytes_read == 0) {
+            throw std::runtime_error("Receive from client error or timeout");
+        } else if (bytes_read == 0 || buffer[0] == -1) {
             break;
         }
 
         std::string current_data = overlap + std::string(buffer, bytes_read);
 
         std::string infected_pattern = is_chunk_safe(current_data, patterns);
+
+        // TODO : ADD SUPPORT FOR MULTIPLE PATTERNS
         if (!infected_pattern.empty()) {
             return infected_pattern;
         }

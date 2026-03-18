@@ -31,6 +31,8 @@ public:
         if (connect(sock.get(), reinterpret_cast<struct sockaddr*>(&server_addr), sizeof(server_addr)) < 0) {
             throw std::runtime_error("Connection error");
         }
+
+        sock.set_timeout(15);
     }
 
     void send_file(const std::filesystem::path &filepath) {
@@ -50,6 +52,10 @@ public:
 
             send(sock.get(), buffer, BLOCK_SIZE, 0);
         }
+
+        buffer[0] = -1;
+
+        send(sock.get(), buffer, 1, 0);
 
         file_stream.close();
     }

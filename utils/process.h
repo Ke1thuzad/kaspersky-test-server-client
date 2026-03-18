@@ -16,21 +16,15 @@ public:
         }
     }
 
-    ~SubProcess() {
-        if (is_parent()) {
-            waitpid(pid, nullptr, 0);
-        }
-    }
-
-    bool is_child() {
+    bool is_child() const {
         return pid == 0;
     }
 
-    bool is_parent() {
+    bool is_parent() const {
         return pid > 0;
     }
 
-    pid_t get_pid() {
+    pid_t get_pid() const {
         return pid;
     }
 
@@ -54,10 +48,12 @@ public:
             throw std::runtime_error("Execute only for children");
         }
 
-        std::vector<char*> argv(args.size() + 2);
+        std::vector<char*> argv;
+
+        argv.reserve(args.size() + 2);
         argv.push_back(const_cast<char*>(path.c_str()));
 
-        for (std::string arg : args) {
+        for (const std::string& arg : args) {
             argv.push_back(const_cast<char*>(arg.c_str()));
         }
 

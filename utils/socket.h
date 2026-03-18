@@ -40,6 +40,14 @@ public:
         return fd;
     }
 
+    void set_timeout(int seconds) {
+        struct timeval tv;
+        tv.tv_sec = seconds;
+        tv.tv_usec = 0;
+        setsockopt(fd, SOL_SOCKET, SO_RCVTIMEO, &tv, sizeof(tv));
+        setsockopt(fd, SOL_SOCKET, SO_SNDTIMEO, &tv, sizeof(tv));
+    }
+
     void destroy() {
         this->~Socket();
     }
