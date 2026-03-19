@@ -1,4 +1,3 @@
-#include <cstring>
 #include "stats.h"
 
 int main() {
@@ -16,11 +15,14 @@ int main() {
         unsigned int size;
         get_fifo.receive_raw(reinterpret_cast<char *>(&size), sizeof(size));
 
+        size = ntohl(size);
+
         std::string message = get_fifo.receive(size);
 
         std::cout << message << std::endl;
     } catch (const std::exception &e) {
-        std::cout << "Error: " << e.what() << std::endl;
+        std::cerr << "Error: " << e.what() << std::endl;
+        return 1;
     }
 
     return 0;

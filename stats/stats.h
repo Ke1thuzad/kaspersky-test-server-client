@@ -2,6 +2,8 @@
 #define KASPERSKY_TEST_STATS_H
 
 #include <iostream>
+#include <cstring>
+#include <netinet/in.h>
 
 #include "fifo.h"
 #include "str_utils.h"

@@ -6,7 +6,7 @@
 #include <netinet/in.h>
 #include <unistd.h>
 
-#define BLOCK_SIZE 4096
+#define BLOCK_SIZE (2 << 13)
 
 class Socket {
     int fd;
